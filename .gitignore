@@ -1,0 +1,8 @@
+.venv/
+build/
+dist/
+__pycache__/
+*.spec
+*.exe
+state.json
+studio-profile/
