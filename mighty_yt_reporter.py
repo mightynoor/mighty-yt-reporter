@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tkinter import messagebox
 
 APP = "Mighty YT Reporter"
-VERSION = "1.0"
+VERSION = "1.1"
 LIVE_AGE = 75             # seconds without new data before the LIVE label goes away
 STALE_AGE = 3600          # then go back to the public subscriber count
 CONTENT_SECONDS = 60      # how often the long video and Shorts lists take turns reloading
@@ -76,8 +76,15 @@ def fetch_kind(video_id):
 
 
 def profile_busy():
-    # Edge keeps this file only while a browser is using the profile.
-    return os.path.exists(os.path.join(PROFILE, "lockfile"))
+    # Edge holds this file open while it uses the profile, so it cannot be deleted then.
+    # One left behind by a crash or power cut can be, and must not block the widget.
+    try:
+        os.remove(os.path.join(PROFILE, "lockfile"))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return True
+    return False
 
 
 def find_cards(node, out):
